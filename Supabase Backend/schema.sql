@@ -35,3 +35,24 @@ create table bookings_cache (
   tx_hash text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+
+-- Enable RLS
+alter table profiles enable row level security;
+alter table rooms enable row level security;
+alter table bookings_cache enable row level security;
+
+-- Profiles: users can read/insert/update their own profile
+create policy "Users can view own profile" on profiles for select using (auth.uid() = id);
+create policy "Users can insert own profile" on profiles for insert with check (auth.uid() = id);
+create policy "Users can update own profile" on profiles for update using (auth.uid() = id);
+
+-- Rooms: anyone can browse rooms; staff can add/update
+create policy "Anyone can view rooms" on rooms for select using (true);
+create policy "Authenticated can insert rooms" on rooms for insert with check (auth.role() = 'authenticated');
+create policy "Authenticated can update rooms" on rooms for update using (auth.role() = 'authenticated');
+
+-- Bookings cache: anyone can read for availability/verification; authenticated users can write
+create policy "Anyone can view bookings_cache" on bookings_cache for select using (true);
+create policy "Authenticated can insert bookings_cache" on bookings_cache for insert with check (auth.role() = 'authenticated');
+create policy "Authenticated can update bookings_cache" on bookings_cache for update using (auth.role() = 'authenticated');
