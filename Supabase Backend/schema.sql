@@ -36,7 +36,6 @@ create table bookings_cache (
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
-
 -- Enable RLS
 alter table profiles enable row level security;
 alter table rooms enable row level security;
